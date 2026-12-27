@@ -27,6 +27,16 @@
                                 </div>
                             </div>
 
+                            <div class="inputContainer">
+                                <input type="checkbox" id="allowUsers"/>
+                                <label style="padding-left: 8px;" for="allowUsers">Let every signed-in user use JellyFork</label>
+                                <div class="fieldDescription">
+                                    Off: administrators only. On: other users can scan, move, copy and delete inside
+                                    the two directories above, on the page <a id="userPageLink" is="emby-linkbutton" class="button-link" target="_blank" href="#">/plugins/jellyfork</a>
+                                    (they have to be signed in to Jellyfin in the same browser).
+                                </div>
+                            </div>
+
                             <div id="directory-response" style="min-height: 30px; text-align: center; width: 100%;"></div>
 
                             <button type="submit" class="raised button-submit block emby-button">
@@ -144,6 +154,8 @@
                     ApiClient.getPluginConfiguration(JellyForkConfig.pluginUniqueId).then(function (config) {
                         document.querySelector('#inputDirectory').value = config.InputDir;
                         document.querySelector('#outputDirectory').value = config.OutputDir;
+                        document.querySelector('#allowUsers').checked = !!config.AllowUsers;
+                        document.querySelector('#userPageLink').href = ApiClient.getUrl('plugins/jellyfork');
                         Dashboard.hideLoadingMsg();
                     });
                 });
@@ -168,6 +180,7 @@
                             ApiClient.getPluginConfiguration(JellyForkConfig.pluginUniqueId).then(function (config) {
                                 config.InputDir = document.querySelector('#inputDirectory').value;
                                 config.OutputDir = document.querySelector('#outputDirectory').value;
+                                config.AllowUsers = document.querySelector('#allowUsers').checked;
                                 ApiClient.updatePluginConfiguration(JellyForkConfig.pluginUniqueId, config).then(function (result) {
                                     Dashboard.processPluginConfigurationUpdateResult(result);
                                 });

@@ -22,7 +22,8 @@
 
 > Versions before 3.0.0.0 answer without a sign-in: anyone who can reach the Jellyfin address
 > can call the plugin, which moves and deletes files. Do not run them on a server that is open
-> to the internet. From 3.0.0.0 on, only a signed-in administrator can use the plugin.
+> to the internet. From 3.0.0.0 on every call needs a sign-in and works only inside the two
+> directories set by an administrator.
 
 ##### From the plugin catalog (Jellyfin 12)
 
@@ -52,6 +53,17 @@ https://raw.githubusercontent.com/leon-h-a/jellyfork/main/manifest.json
     <video src="https://github.com/user-attachments/assets/9bd211e3-e6ea-43de-9af0-78ce9e567903" />
 </div>
         
+### Users who are not administrators
+
+Jellyfin shows a plugin's page only to administrators. Other users get a page of their own:
+
+1. An administrator ticks **Let every signed-in user use JellyFork** on the plugin's page and saves.
+2. The user signs in to Jellyfin in a browser and opens `https://<your server>/plugins/jellyfork` in the same browser.
+
+Without the tick, only administrators can use the plugin. The directories are always set by an administrator;
+users can scan, move, copy and delete only inside them, and symbolic links are not followed.
+The page uses the sign-in of the Jellyfin web client, so it does not work from the phone or TV apps.
+
 ### Contributing
 
 All contributions are welcome!

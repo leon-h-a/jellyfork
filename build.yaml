@@ -10,6 +10,6 @@ overview: "Manage your media files from Jellyfin"
 description: "Move and rename files from your downloads directory to your media directories directly from Jellyfin application."
 category: "General"
 owner: "leon-h-a"
-changelog: "Built for Jellyfin 12. The plugin's calls now need a signed-in administrator."
+changelog: "Built for Jellyfin 12. Every call needs a sign-in and stays inside the two configured folders. New page for ordinary users at /plugins/jellyfork, switched off until an administrator allows it."
 artifacts:
 - "JellyFork.dll"

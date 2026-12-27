@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JellyFork</title>
+    <style>
+        body { background: #101010; color: #e6e6e6; font-family: system-ui, sans-serif; margin: 0; padding: 16px; }
+        main { max-width: 52em; margin: 0 auto; }
+        h1 { font-size: 1.4em; margin: 8px 0 16px; }
+        section { border: 1px solid #555; border-radius: 5px; padding: 16px; margin-bottom: 16px; }
+        .muted { opacity: 0.7; font-size: 0.9em; }
+        .path { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+        button { background: #00a4dc; color: #fff; border: 0; border-radius: 4px; padding: 10px 14px; font-size: 1em; cursor: pointer; }
+        button:disabled { opacity: 0.5; cursor: default; }
+        button.danger { background: transparent; color: #ff5c5c; border: 1px solid #ff5c5c; padding: 3px 8px; font-size: 0.85em; }
+        input[type=text] { width: 100%; box-sizing: border-box; padding: 8px; background: #1e1e1e; color: #e6e6e6; border: 1px solid #555; border-radius: 4px; font-size: 1em; }
+        ul { list-style: none; margin: 0; padding: 0; }
+        ul ul { padding-left: 22px; }
+        li { padding: 3px 0; }
+        .row { display: flex; align-items: center; gap: 8px; }
+        .row .name { flex: 1; overflow-wrap: anywhere; }
+        .folder > .row .name { font-weight: bold; cursor: pointer; }
+        .folder > .row .name::before { content: "▶ "; font-size: 0.75em; }
+        .folder.open > .row .name::before { content: "▼ "; }
+        .folder > ul { display: none; }
+        .folder.open > ul { display: block; }
+        #selected-files { min-height: 1.5em; background: #1e1e1e; border-radius: 4px; padding: 8px; margin: 6px 0 14px; }
+        .actions { display: flex; gap: 12px; margin-top: 14px; }
+        .actions button { flex: 1; }
+        #message { min-height: 1.5em; margin-top: 12px; text-align: center; }
+        #message.ok { color: #06fb06; }
+        #message.bad { color: #ff5c5c; }
+        a { color: #00a4dc; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>JellyFork</h1>
+
+    <!-- shown instead of the tool when there is no sign-in or no permission -->
+    <section id="blocked" hidden>
+        <p id="blocked-text"></p>
+        <p><a id="jellyfin-link" href="#">Open Jellyfin</a></p>
+    </section>
+
+    <div id="tool" hidden>
+        <section>
+            <div class="muted">Downloads directory</div>
+            <div class="path" id="inputDirectory"></div>
+            <div class="muted" style="margin-top: 8px;">Media directory</div>
+            <div class="path" id="outputDirectory"></div>
+            <div class="muted" style="margin-top: 8px;">An administrator sets these in Dashboard &gt; Plugins &gt; JellyFork.</div>
+        </section>
+
+        <section>
+            <ul id="media-available"></ul>
+            <p class="muted" id="empty" hidden>Nothing in the downloads directory.</p>
+            <button id="scanMedia" style="width: 100%; margin-top: 10px;">Scan for new media</button>
+        </section>
+
+        <section>
+            <div>Files selected for editing</div>
+            <div id="selected-files"></div>
+
+            <label for="newNameInput">New name</label>
+            <input type="text" id="newNameInput" autocomplete="off">
+            <div class="muted">Without extension (.mp4, .srt)</div>
+
+            <p><label><input type="checkbox" id="nest-files"> Create a sub-folder for the files</label></p>
+
+            <div class="actions">
+                <button id="move-files">Move files</button>
+                <button id="copy-files">Copy files</button>
+            </div>
+            <div id="message"></div>
+        </section>
+    </div>
+</main>
+
+<script>
+    // This page is served by the plugin at <server>/plugins/jellyfork. It has no sign-in of its own:
+    // it uses the token the Jellyfin web client keeps in this browser for this server.
+    var prefix = location.pathname.replace(/\/plugins\/jellyfork\/?$/i, '');
+
+    function token() {
+        try {
+            var saved = JSON.parse(localStorage.getItem('jellyfin_credentials'));
+            var server = (saved.Servers || []).find(function (s) { return s.AccessToken; });
+            return server ? server.AccessToken : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    // One call to the plugin. data is sent as form fields; a list becomes a repeated field.
+    function api(method, action, data) {
+        var options = { method: method, headers: { 'Authorization': 'MediaBrowser Token="' + token() + '"' } };
+        if (data) {
+            var body = new URLSearchParams();
+            Object.keys(data).forEach(function (key) {
+                if (Array.isArray(data[key])) {
+                    data[key].forEach(function (item) { body.append(key, item); });
+                } else {
+                    body.append(key, data[key]);
+                }
+            });
+            options.body = body;
+        }
+        return fetch(prefix + '/plugins/jellyfork/' + action, options).then(function (response) {
+            return response.text().then(function (text) {
+                var parsed;
+                try { parsed = JSON.parse(text); } catch (e) { parsed = text; }
+                if (!response.ok) {
+                    throw { status: response.status, message: (typeof parsed === 'string' && parsed) ? parsed : 'HTTP ' + response.status };
+                }
+                return parsed;
+            });
+        });
+    }
+
+    function block(text) {
+        document.getElementById('tool').hidden = true;
+        document.getElementById('blocked-text').textContent = text;
+        document.getElementById('jellyfin-link').href = prefix + '/web/';
+        document.getElementById('blocked').hidden = false;
+    }
+
+    function say(text, ok) {
+        var box = document.getElementById('message');
+        box.textContent = text;
+        box.className = ok ? 'ok' : 'bad';
+    }
+
+    var selected = [];   // full paths of the ticked files
+
+    function showSelected() {
+        var box = document.getElementById('selected-files');
+        box.textContent = '';
+        selected.forEach(function (path) {
+            var line = document.createElement('div');
+            line.textContent = path.split('/').pop();
+            box.appendChild(line);
+        });
+    }
+
+    function fileItem(file) {
+        var li = document.createElement('li');
+        var row = document.createElement('label');
+        row.className = 'row';
+        var tick = document.createElement('input');
+        tick.type = 'checkbox';
+        tick.value = file.FullPath;
+        tick.setAttribute('data-name', file.Name);
+        tick.onchange = function () {
+            if (tick.checked) {
+                selected.push(file.FullPath);
+            } else {
+                selected = selected.filter(function (p) { return p !== file.FullPath; });
+            }
+            showSelected();
+        };
+        var name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = file.Name;
+        row.appendChild(tick);
+        row.appendChild(name);
+        li.appendChild(row);
+        return li;
+    }
+
+    function folderItem(folder, topLevel) {
+        var li = document.createElement('li');
+        li.className = 'folder';
+        var row = document.createElement('div');
+        row.className = 'row';
+        var name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = folder.Name;
+        name.onclick = function () { li.classList.toggle('open'); };
+        row.appendChild(name);
+        if (topLevel) {
+            var del = document.createElement('button');
+            del.className = 'danger';
+            del.textContent = 'Delete';
+            del.onclick = function () {
+                if (!confirm('Delete the folder "' + folder.Name + '" and everything in it?')) { return; }
+                api('POST', 'deleteDirectory', { path: folder.FullPath })
+                    .then(function () { say('Folder deleted', true); scan(); })
+                    .catch(function (error) { say(error.message, false); });
+            };
+            row.appendChild(del);
+        }
+        li.appendChild(row);
+        li.appendChild(listOf(folder, false));
+        return li;
+    }
+
+    function listOf(directory, topLevel) {
+        var ul = document.createElement('ul');
+        (directory.Subdirectories || []).forEach(function (sub) { ul.appendChild(folderItem(sub, topLevel)); });
+        (directory.Files || []).forEach(function (file) { ul.appendChild(fileItem(file)); });
+        return ul;
+    }
+
+    function scan() {
+        return api('POST', 'getmedia').then(function (response) {
+            var root = JSON.parse(response.data);
+            var list = document.getElementById('media-available');
+            list.textContent = '';
+            var fresh = listOf(root, true);
+            while (fresh.firstChild) { list.appendChild(fresh.firstChild); }
+            document.getElementById('empty').hidden = list.children.length > 0;
+            selected = [];
+            showSelected();
+        }).catch(function (error) { say(error.message, false); });
+    }
+
+    function act(copy) {
+        if (selected.length === 0) { say('Tick at least one file', false); return; }
+        api('POST', 'manipulate', {
+            newName: document.getElementById('newNameInput').value.trim(),
+            files: selected,
+            nest: document.getElementById('nest-files').checked,
+            copy: copy
+        }).then(function (response) {
+            say(response, true);
+            document.getElementById('newNameInput').value = '';
+            scan();
+        }).catch(function (error) { say(error.message, false); });
+    }
+
+    document.getElementById('scanMedia').onclick = scan;
+    document.getElementById('move-files').onclick = function () { act(false); };
+    document.getElementById('copy-files').onclick = function () { act(true); };
+
+    if (!token()) {
+        block('Sign in to Jellyfin in this browser first, then open this page again.');
+    } else {
+        api('GET', 'directories').then(function (dirs) {
+            document.getElementById('inputDirectory').textContent = dirs.inputDirectory;
+            document.getElementById('outputDirectory').textContent = dirs.outputDirectory;
+            document.getElementById('tool').hidden = false;
+            scan();
+        }).catch(function (error) {
+            if (error.status === 401) {
+                block('Your Jellyfin sign-in in this browser is no longer valid. Sign in again, then open this page again.');
+            } else if (error.status === 403) {
+                block('JellyFork is switched on for administrators only. Ask the administrator of this server.');
+            } else {
+                block('JellyFork could not be reached: ' + error.message);
+            }
+        });
+    }
+</script>
+</body>
+</html>
