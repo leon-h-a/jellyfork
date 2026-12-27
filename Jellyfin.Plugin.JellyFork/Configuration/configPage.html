@@ -94,6 +94,38 @@
                 pluginUniqueId: '6aabd9ed-969f-4225-b316-6b3b33a2fddb'
             };
 
+            // Form POST to the plugin with the signed-in user's token (the server accepts administrators only).
+            // Takes the same object the page used to give to $.ajax: action, data, success, error.
+            // A list in data is sent as a repeated field.
+            function jellyforkPost(request) {
+                const body = new URLSearchParams();
+                Object.keys(request.data).forEach(function (key) {
+                    const value = request.data[key];
+                    if (Array.isArray(value)) {
+                        value.forEach(function (item) { body.append(key, item); });
+                    } else {
+                        body.append(key, value);
+                    }
+                });
+                fetch(ApiClient.getUrl('plugins/jellyfork/' + request.action), {
+                    method: 'POST',
+                    headers: { 'Authorization': 'MediaBrowser Token="' + ApiClient.accessToken() + '"' },
+                    body: body
+                }).then(function (response) {
+                    return response.text().then(function (text) {
+                        let parsed;
+                        try { parsed = JSON.parse(text); } catch (e) { parsed = text; }
+                        if (response.ok) {
+                            request.success(parsed);
+                        } else {
+                            request.error({ status: response.status, responseJSON: parsed || ('HTTP ' + response.status) });
+                        }
+                    });
+                }).catch(function (error) {
+                    request.error({ status: 0, responseJSON: String(error) });
+                });
+            }
+
             function fadeOut(elem) {
                 elem.style.visibility = "hidden";
                 elem.style.opacity = 0;
@@ -123,9 +155,8 @@
                     let respBox = document.querySelector('#directory-response')
                     fadeReset(respBox);
 
-                    $.ajax({
-                        type: 'POST',
-                        url: '/plugins/jellyfork/setdirectories',
+                    jellyforkPost({
+                        action: 'setdirectories',
                         data: {
                             inputDirectory: document.querySelector('#inputDirectory').value,
                             outputDirectory: document.querySelector('#outputDirectory').value
@@ -265,9 +296,8 @@
                     const rows = table.querySelectorAll('tbody tr');
                     rows.forEach(row => row.remove());
 
-                    $.ajax({
-                        type: 'POST',
-                        url: '/plugins/jellyfork/getmedia',
+                    jellyforkPost({
+                        action: 'getmedia',
                         data: {
                             inputDirectory: document.querySelector('#inputDirectory').value
                         },
@@ -306,9 +336,8 @@
                     let respBox = document.querySelector('#action-response')
                     fadeReset(respBox);
 
-                    $.ajax({
-                        type: 'POST',
-                        url: '/plugins/jellyfork/manipulate',
+                    jellyforkPost({
+                        action: 'manipulate',
                         data: {
                             inputDirectory: document.querySelector('#inputDirectory').value,
                             outputDirectory: document.querySelector('#outputDirectory').value,
@@ -356,9 +385,8 @@
                     let respBox = document.querySelector('#action-response')
                     fadeReset(respBox);
 
-                    $.ajax({
-                        type: 'POST',
-                        url: '/plugins/jellyfork/manipulate',
+                    jellyforkPost({
+                        action: 'manipulate',
                         data: {
                             inputDirectory: document.querySelector('#inputDirectory').value,
                             outputDirectory: document.querySelector('#outputDirectory').value,
@@ -400,10 +428,9 @@
 
             function deleteDirectory(path) {
                 Dashboard.showLoadingMsg();
-                $.ajax({
-                    type: 'POST',
-                    url: '/plugins/jellyfork/deleteDirectory',
-                    data: {
+                jellyforkPost({
+                        action: 'deleteDirectory',
+                        data: {
                         path: path
                     },
                     success: function (response) {

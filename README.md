@@ -15,27 +15,30 @@
 
 ### Installation
 
-##### 1. Clone this repository
-````
-git clone git@github.com:leon-h-a/jellyfork.git
-````
+| JellyFork | Jellyfin |
+|---|---|
+| 3.0.0.0 and newer | 12.x |
+| 2.0.0.0 (the `.dll` under `bin/Release/net8.0` in this repository) | 10.9 to 10.11 |
 
-##### 2. Create new plugin directory and set ownership to ``jellyfin`` user
-````
-sudo mkdir /var/lib/jellyfin/plugins/JellyFork
-sudo chown jellyfin /var/lib/jellyfin/plugins/JellyFork
-````
+> Versions before 3.0.0.0 answer without a sign-in: anyone who can reach the Jellyfin address
+> can call the plugin, which moves and deletes files. Do not run them on a server that is open
+> to the internet. From 3.0.0.0 on, only a signed-in administrator can use the plugin.
 
-##### 3. Move .dll to newly created directory
-````
-sudo mv jellyfork/Jellyfin.Plugin.JellyFork/bin/Release/net8.0/JellyFork.dll \
-/var/lib/jellyfin/plugins/JellyFork
-````
+##### From the plugin catalog (Jellyfin 12)
 
-##### 4. (optional) Restart Jellyfin server
+1. In Jellyfin open **Dashboard > Plugins > Manage Repositories** and add a repository with this URL:
 ````
-sudo systemctl restart jellyfin
+https://raw.githubusercontent.com/leon-h-a/jellyfork/main/manifest.json
 ````
+2. Open the catalog, choose **JellyFork** and install it.
+3. Restart Jellyfin.
+
+##### By hand
+
+1. Download `jellyfork_<version>.zip` from the [releases](https://github.com/leon-h-a/jellyfork/releases) and unpack it.
+2. Create a folder `JellyFork` in Jellyfin's plugin folder (`/var/lib/jellyfin/plugins`, in Docker `/config/plugins`),
+   owned by the user Jellyfin runs as, and put `JellyFork.dll` into it.
+3. Restart Jellyfin.
 
 ### Usage
 
@@ -52,3 +55,10 @@ sudo systemctl restart jellyfin
 ### Contributing
 
 All contributions are welcome!
+
+### Releasing
+
+1. Set the new version in `Directory.Build.props` and `build.yaml` (there also `changelog` and, if needed, `targetAbi`), commit and push to `main`.
+2. Push a tag with that version: `git tag v3.0.1.0 && git push origin v3.0.1.0`.
+
+The `release` workflow then builds the plugin, publishes a release with the zip and adds the version to `manifest.json`.

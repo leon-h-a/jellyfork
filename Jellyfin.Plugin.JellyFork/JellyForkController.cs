@@ -3,12 +3,16 @@ using System.IO;
 using System.Text.Json;
 using System.Collections.Generic;
 
+using MediaBrowser.Common.Api;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.JellyForkPlugin.JellyFork
 {
+    // These calls move and delete files on the server, so only a signed-in administrator may use them.
     [ApiController]
+    [Authorize(Policy = Policies.RequiresElevation)]
     [Route("plugins/jellyfork")]
     public class JellyForkController : ControllerBase
     {

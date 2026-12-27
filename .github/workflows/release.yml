@@ -1,0 +1,64 @@
+# Pushing a tag like v3.0.0.0 builds the plugin, publishes a release with the zip
+# and adds that version to manifest.json on main, so Jellyfin offers it in its catalog.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Version from the tag
+        id: v
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          git checkout --quiet "$GITHUB_REF_NAME"
+          grep -q "<Version>$version</Version>" Directory.Build.props \
+            || { echo "Directory.Build.props does not say version $version"; exit 1; }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: |
+          # old build output is tracked in this repository; start from a clean state
+          rm -rf Jellyfin.Plugin.JellyFork/bin Jellyfin.Plugin.JellyFork/obj
+          dotnet build Jellyfin.Plugin.JellyFork/JellyFork.csproj -c Release -o out --nologo
+
+      - name: Zip
+        run: |
+          cd out
+          zip "../jellyfork_${{ steps.v.outputs.version }}.zip" JellyFork.dll
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "jellyfork_${{ steps.v.outputs.version }}.zip" \
+            --title "JellyFork ${{ steps.v.outputs.version }}" \
+            --notes "$(sed -n 's/^changelog: "\(.*\)"$/\1/p' build.yaml)"
+
+      - name: Add the version to manifest.json on main
+        run: |
+          zip="jellyfork_${{ steps.v.outputs.version }}.zip"
+          url="https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME/$zip"
+          git checkout --quiet -- Jellyfin.Plugin.JellyFork
+          git checkout --quiet main
+          python3 tools/update_manifest.py "${{ steps.v.outputs.version }}" "$zip" "$url"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: add ${{ steps.v.outputs.version }}"
+          git push origin main

@@ -1,0 +1,12 @@
+[
+  {
+    "guid": "6aabd9ed-969f-4225-b316-6b3b33a2fddb",
+    "name": "JellyFork",
+    "overview": "Manage your media files from Jellyfin",
+    "description": "Move and rename files from your downloads directory to your media directories directly from Jellyfin application.",
+    "owner": "leon-h-a",
+    "category": "General",
+    "imageUrl": "https://raw.githubusercontent.com/leon-h-a/jellyfork/main/Jellyfin.Plugin.JellyFork/assets/jellyfork.jpg",
+    "versions": []
+  }
+]
