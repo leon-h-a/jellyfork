@@ -2,7 +2,7 @@
 # Plugin details. tools/update_manifest.py reads this file when a release is made.
 name: "JellyFork"
 guid: "6aabd9ed-969f-4225-b316-6b3b33a2fddb"
-imageUrl: "https://raw.githubusercontent.com/leon-h-a/jellyfork/main/Jellyfin.Plugin.JellyFork/assets/jellyfork.jpg"
+imageUrl: "https://raw.githubusercontent.com/leon-h-a/jellyfork/main/Jellyfin.Plugin.JellyFork/assets/jellyfork-card.jpg"
 version: "3.0.0.0"
 targetAbi: "12.0.0.0"
 framework: "net10.0"

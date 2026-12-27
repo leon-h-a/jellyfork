@@ -44,11 +44,22 @@ https://raw.githubusercontent.com/leon-h-a/jellyfork/main/manifest.json
 
 ### Usage
 
-1. Define your (input) download directory path and (output) movie directory path
-2. Click "Scan for media" to get a list of files inside downloads directory
-3. Expand directories and select files that you want to rename and move to movies directory
-4. Click on "Rename and move" to complete the action
-5. (optionaly) Delete directory from which you moved your files
+Settings and the tool are two pages.
+
+**Settings** (administrators): Dashboard > Plugins > JellyFork.
+
+1. Enter your (input) downloads directory and your (output) media directory, as Jellyfin sees them
+   (in Docker: the paths inside the container).
+2. Click "Update configuration".
+
+**The tool**: `https://<your server>/plugins/jellyfork`, or the "Open JellyFork" button on the settings page.
+
+1. The page lists what is in the downloads directory ("Scan for new media" reads it again).
+2. Open the folders and tick the files you want to rename and move.
+3. Enter the new name and click "Move files" or "Copy files".
+4. (optionally) Delete the folder you moved the files from.
+
+The video below shows the same steps on the page of version 2, where the tool was part of the settings page.
 
 <div align="center">
     <video src="https://github.com/user-attachments/assets/9bd211e3-e6ea-43de-9af0-78ce9e567903" />
@@ -64,6 +75,36 @@ Jellyfin shows a plugin's page only to administrators. Other users get a page of
 Without the tick, only administrators can use the plugin. The directories are always set by an administrator;
 users can scan, move, copy and delete only inside them, and symbolic links are not followed.
 The page uses the sign-in of the Jellyfin web client, so it does not work from the phone or TV apps.
+
+### A link in Jellyfin's menu (optional)
+
+Nothing has to be set up for the page above to work; a bookmark is enough. If you want a "JellyFork"
+link in the web client's menu for every user, add it to the web client's `config.json`
+(Jellyfin's own feature for custom links):
+
+````
+"menuLinks": [
+  { "name": "JellyFork", "url": "/plugins/jellyfork", "icon": "drive_file_move" }
+],
+````
+
+The file is `jellyfin-web/config.json` of your installation. In Docker it is inside the image, so copy it out,
+add the link and mount your copy over it:
+
+````
+docker cp jellyfin:/jellyfin/jellyfin-web/config.json ./web-config.json
+````
+````
+    volumes:
+      - ./web-config.json:/jellyfin/jellyfin-web/config.json:ro
+````
+
+After a new major Jellyfin version, compare your copy with the file in the new image.
+
+### The tool on the settings page (deprecated)
+
+Up to version 2 the tool was part of the settings page. It is still there, hidden.
+`<ToolOnSettingsPage>true</ToolOnSettingsPage>` in `plugins/configurations/JellyFork.xml` shows it again.
 
 ### Contributing
 

@@ -6,7 +6,7 @@
     "description": "Move and rename files from your downloads directory to your media directories directly from Jellyfin application.",
     "owner": "leon-h-a",
     "category": "General",
-    "imageUrl": "https://raw.githubusercontent.com/leon-h-a/jellyfork/main/Jellyfin.Plugin.JellyFork/assets/jellyfork.jpg",
+    "imageUrl": "https://raw.githubusercontent.com/leon-h-a/jellyfork/main/Jellyfin.Plugin.JellyFork/assets/jellyfork-card.jpg",
     "versions": []
   }
 ]

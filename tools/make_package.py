@@ -15,7 +15,8 @@ import sys
 import zipfile
 
 dll, out = sys.argv[1:3]
-picture = "Jellyfin.Plugin.JellyFork/assets/jellyfork.jpg"
+# 16:9, the shape of Jellyfin's plugin cards (the square logo would be cropped there)
+picture = "Jellyfin.Plugin.JellyFork/assets/jellyfork-card.jpg"
 
 build = {}
 for line in open("build.yaml", encoding="utf-8"):

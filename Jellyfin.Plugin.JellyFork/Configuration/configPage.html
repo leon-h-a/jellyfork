@@ -9,9 +9,12 @@
             <div data-role="content">
                 <div class="content-primary">
                     <div class="jfSection">
-                        This page holds the settings. The tool itself also has a page of its own,
-                        which is the one other users get:
-                        <a id="openToolLink" is="emby-linkbutton" class="raised button-submit emby-button" style="display: inline-block; margin-left: 8px;" target="_blank" href="#">Open JellyFork</a>
+                        <div style="margin-bottom: 14px;">
+                            This page holds the settings. Moving and renaming files is done on JellyFork's own page:
+                        </div>
+                        <a id="openToolLink" is="emby-linkbutton" class="raised button-submit block emby-button" target="_blank" href="#">
+                            <span>Open JellyFork</span>
+                        </a>
                     </div>
                     <br>
                     <form id="config">
@@ -52,6 +55,9 @@
                     </form>
                     <br>
 
+                    <!-- Deprecated: the tool on the settings page. Hidden unless ToolOnSettingsPage is true
+                         in the plugin's settings file; the same functions are on /plugins/jellyfork. -->
+                    <div id="legacyTool" style="display: none;">
                     <div class="jfSection ">
                         <div>
                             <table style="width: 100%; border-collapse: separate; border-spacing: 0 1em;" id="media-available">
@@ -102,6 +108,7 @@
                         <div id="action-response" style="min-height: 30px; margin-top: 30px; text-align: center; width: 100%;"></div>
                     </div>
                     <br>
+                    </div>
                 </div>
             </div>
 
@@ -161,6 +168,7 @@
                         document.querySelector('#inputDirectory').value = config.InputDir;
                         document.querySelector('#outputDirectory').value = config.OutputDir;
                         document.querySelector('#allowUsers').checked = !!config.AllowUsers;
+                        document.querySelector('#legacyTool').style.display = config.ToolOnSettingsPage ? '' : 'none';
                         document.querySelector('#userPageLink').href = ApiClient.getUrl('plugins/jellyfork');
                         document.querySelector('#openToolLink').href = ApiClient.getUrl('plugins/jellyfork');
                         Dashboard.hideLoadingMsg();
