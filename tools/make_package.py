@@ -4,8 +4,9 @@
 Usage: make_package.py <JellyFork.dll> <zip to write>
 
 The zip holds the dll, the picture and a meta.json that points at the picture, so a plugin
-unpacked by hand into Jellyfin's plugin folder shows its picture too. (Installed from the
-catalog, Jellyfin writes its own meta.json and fetches the picture from imageUrl.)
+unpacked by hand into Jellyfin's plugin folder shows its picture too. Installed from the
+catalog, Jellyfin keeps most of this meta.json, autoUpdate included: it must be true here,
+or the server never offers a later version.
 Plugin details come from build.yaml.
 """
 import datetime
@@ -36,7 +37,7 @@ meta = {
     "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.0000000Z"),
     "version": build["version"],
     "status": "Active",
-    "autoUpdate": False,
+    "autoUpdate": True,
     # relative to the plugin's own folder
     "imagePath": "jellyfork.jpg",
     "assemblies": [],

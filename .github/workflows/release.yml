@@ -44,9 +44,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "jellyfork_${{ steps.v.outputs.version }}.zip" \
-            --title "JellyFork ${{ steps.v.outputs.version }}" \
-            --notes "$(sed -n 's/^changelog: "\(.*\)"$/\1/p' build.yaml)"
+          zip="jellyfork_${{ steps.v.outputs.version }}.zip"
+          notes="$(sed -n 's/^changelog: "\(.*\)"$/\1/p' build.yaml)"
+          # a tag that was moved and pushed again replaces the zip of its release
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" --title "JellyFork ${{ steps.v.outputs.version }}" --notes "$notes"
+          fi
 
       - name: Add the version to manifest.json on main
         run: |
