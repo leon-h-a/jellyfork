@@ -8,6 +8,12 @@
         <div id="configPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
             <div data-role="content">
                 <div class="content-primary">
+                    <div class="jfSection">
+                        This page holds the settings. The tool itself also has a page of its own,
+                        which is the one other users get:
+                        <a id="openToolLink" is="emby-linkbutton" class="raised button-submit emby-button" style="display: inline-block; margin-left: 8px;" target="_blank" href="#">Open JellyFork</a>
+                    </div>
+                    <br>
                     <form id="config">
                         <div class="jfSection">
 
@@ -156,6 +162,7 @@
                         document.querySelector('#outputDirectory').value = config.OutputDir;
                         document.querySelector('#allowUsers').checked = !!config.AllowUsers;
                         document.querySelector('#userPageLink').href = ApiClient.getUrl('plugins/jellyfork');
+                        document.querySelector('#openToolLink').href = ApiClient.getUrl('plugins/jellyfork');
                         Dashboard.hideLoadingMsg();
                     });
                 });

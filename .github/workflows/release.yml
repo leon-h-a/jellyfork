@@ -37,10 +37,8 @@ jobs:
           rm -rf Jellyfin.Plugin.JellyFork/bin Jellyfin.Plugin.JellyFork/obj
           dotnet build Jellyfin.Plugin.JellyFork/JellyFork.csproj -c Release -o out --nologo
 
-      - name: Zip
-        run: |
-          cd out
-          zip "../jellyfork_${{ steps.v.outputs.version }}.zip" JellyFork.dll
+      - name: Zip (dll, picture, meta.json)
+        run: python3 tools/make_package.py out/JellyFork.dll "jellyfork_${{ steps.v.outputs.version }}.zip"
 
       - name: Publish the release
         env:

@@ -38,7 +38,8 @@ https://raw.githubusercontent.com/leon-h-a/jellyfork/main/manifest.json
 
 1. Download `jellyfork_<version>.zip` from the [releases](https://github.com/leon-h-a/jellyfork/releases) and unpack it.
 2. Create a folder `JellyFork` in Jellyfin's plugin folder (`/var/lib/jellyfin/plugins`, in Docker `/config/plugins`),
-   owned by the user Jellyfin runs as, and put `JellyFork.dll` into it.
+   owned by the user Jellyfin runs as, and put the three files from the zip into it
+   (`JellyFork.dll`, the picture and `meta.json`, which tells Jellyfin where the picture is).
 3. Restart Jellyfin.
 
 ### Usage
