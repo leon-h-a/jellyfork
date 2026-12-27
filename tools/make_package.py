@@ -15,7 +15,7 @@ import sys
 import zipfile
 
 dll, out = sys.argv[1:3]
-# 16:9, the shape of Jellyfin's plugin cards (the square logo would be cropped there)
+# 16:9, the shape of Jellyfin's plugin cards: a cut-out of the square logo (driver and boxes, without the wheels)
 picture = "Jellyfin.Plugin.JellyFork/assets/jellyfork-card.jpg"
 
 build = {}

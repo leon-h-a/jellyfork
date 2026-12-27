@@ -10,7 +10,7 @@
         <div id="jellyForkToolPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button">
             <div data-role="content">
                 <div class="content-primary">
-                    <iframe id="jellyForkFrame" title="JellyFork" style="display: block; width: 100%; height: 70vh; border: 0;"></iframe>
+                    <iframe id="jellyForkFrame" title="JellyFork" scrolling="no" style="display: block; width: 100%; height: 70vh; border: 0; overflow: hidden;"></iframe>
                     <div style="margin-top: 1em; text-align: right;">
                         <a is="emby-linkbutton" class="button-link" href="#/configurationpage?name=JellyFork">JellyFork settings</a>
                     </div>
@@ -19,11 +19,11 @@
             <script type="text/javascript">
                 document.querySelector('#jellyForkToolPage').addEventListener('pageshow', function () {
                     var frame = document.querySelector('#jellyForkFrame');
-                    // as tall as its content, so the page scrolls as one
+                    // as tall as its content and never scrolling itself, so only Jellyfin's page scrolls
                     frame.onload = function () {
                         var body = frame.contentDocument && frame.contentDocument.body;
                         if (!body) { return; }
-                        var fit = function () { frame.style.height = Math.max(body.offsetHeight, 300) + 'px'; };
+                        var fit = function () { frame.style.height = Math.max(Math.ceil(body.getBoundingClientRect().height), 300) + 'px'; };
                         fit();
                         if (window.ResizeObserver) { new ResizeObserver(fit).observe(body); }
                     };

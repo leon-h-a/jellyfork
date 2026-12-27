@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>JellyFork</title>
     <style>
-        body { background: #101010; color: #e6e6e6; font-family: system-ui, sans-serif; margin: 0; padding: 16px; }
-        main { max-width: 52em; margin: 0 auto; }
+        /* overflow-wrap: release names are long and have no spaces; without it they push the page sideways */
+        body { background: #101010; color: #e6e6e6; font-family: system-ui, sans-serif; margin: 0; padding: 16px; overflow-wrap: anywhere; }
+        main { max-width: 52em; margin: 0 auto; min-width: 0; }
         h1 { font-size: 1.4em; margin: 8px 0 16px; }
         section { border: 1px solid #555; border-radius: 5px; padding: 16px; margin-bottom: 16px; }
         .muted { opacity: 0.7; font-size: 0.9em; }
@@ -19,10 +20,10 @@
         ul ul { padding-left: 22px; }
         li { padding: 3px 0; }
         .row { display: flex; align-items: center; gap: 8px; }
-        .row .name { flex: 1; overflow-wrap: anywhere; }
+        .row .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .folder > .row .name { font-weight: bold; cursor: pointer; }
-        .folder > .row .name::before { content: "▶ "; font-size: 0.75em; }
-        .folder.open > .row .name::before { content: "▼ "; }
+        .folder > .row .name::before { content: "▶\00a0"; font-size: 0.75em; }
+        .folder.open > .row .name::before { content: "▼\00a0"; }
         .folder > ul { display: none; }
         .folder.open > ul { display: block; }
         #selected-files { min-height: 1.5em; background: #1e1e1e; border-radius: 4px; padding: 8px; margin: 6px 0 14px; }
@@ -34,7 +35,11 @@
         a { color: #00a4dc; }
         #back { display: inline-block; padding: 8px 0; text-decoration: none; font-size: 1.05em; }
         /* shown inside Jellyfin's Dashboard (in a frame): Jellyfin's own header and back arrow are around it */
-        body.embedded { background: transparent; padding: 0; }
+        /* The frame is made as tall as this page, so the page itself must never scroll: flow-root keeps the
+           last section's margin inside the body (it is then part of the measured height), overflow is cut. */
+        html.embedded, body.embedded { overflow: hidden; }
+        body.embedded { background: transparent; padding: 0; display: flow-root; }
+        body.embedded section:last-child { margin-bottom: 0; }
         body.embedded #back, body.embedded h1 { display: none; }
     </style>
 </head>
@@ -90,7 +95,7 @@
 
     // Inside Jellyfin's Dashboard the page sits in a frame; on its own it gets a link back to Jellyfin.
     var embedded = window.self !== window.top;
-    if (embedded) { document.body.className = 'embedded'; }
+    if (embedded) { document.body.className = 'embedded'; document.documentElement.className = 'embedded'; }
     document.getElementById('back').href = prefix + '/web/';
 
     function token() {
