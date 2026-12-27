@@ -10,9 +10,10 @@
                 <div class="content-primary">
                     <div class="jfSection">
                         <div style="margin-bottom: 14px;">
-                            This page holds the settings. Moving and renaming files is done on JellyFork's own page:
+                            This page holds the settings. Moving and renaming files is done on JellyFork's own page
+                            (also in the Dashboard's menu, under Plugins):
                         </div>
-                        <a id="openToolLink" is="emby-linkbutton" class="raised button-submit block emby-button" target="_blank" href="#">
+                        <a id="openToolLink" is="emby-linkbutton" class="raised button-submit block emby-button" href="#/configurationpage?name=JellyForkTool">
                             <span>Open JellyFork</span>
                         </a>
                     </div>
@@ -170,7 +171,6 @@
                         document.querySelector('#allowUsers').checked = !!config.AllowUsers;
                         document.querySelector('#legacyTool').style.display = config.ToolOnSettingsPage ? '' : 'none';
                         document.querySelector('#userPageLink').href = ApiClient.getUrl('plugins/jellyfork');
-                        document.querySelector('#openToolLink').href = ApiClient.getUrl('plugins/jellyfork');
                         Dashboard.hideLoadingMsg();
                     });
                 });

@@ -18,5 +18,6 @@
         <EmbeddedResource Include="Configuration\configPage.html" />
         <None Remove="Configuration\userPage.html" />
         <EmbeddedResource Include="Configuration\userPage.html" />
+        <EmbeddedResource Include="Configuration\toolPage.html" />
     </ItemGroup>
 </Project>

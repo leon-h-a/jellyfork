@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>JellyFork</title>
+    </head>
+    <body>
+        <!-- The tool inside Jellyfin's Dashboard (menu entry "JellyFork"). It shows the plugin's own page,
+             /plugins/jellyfork, in a frame, so there is one tool and not two copies of it. -->
+        <div id="jellyForkToolPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-button">
+            <div data-role="content">
+                <div class="content-primary">
+                    <iframe id="jellyForkFrame" title="JellyFork" style="display: block; width: 100%; height: 70vh; border: 0;"></iframe>
+                    <div style="margin-top: 1em; text-align: right;">
+                        <a is="emby-linkbutton" class="button-link" href="#/configurationpage?name=JellyFork">JellyFork settings</a>
+                    </div>
+                </div>
+            </div>
+            <script type="text/javascript">
+                document.querySelector('#jellyForkToolPage').addEventListener('pageshow', function () {
+                    var frame = document.querySelector('#jellyForkFrame');
+                    // as tall as its content, so the page scrolls as one
+                    frame.onload = function () {
+                        var body = frame.contentDocument && frame.contentDocument.body;
+                        if (!body) { return; }
+                        var fit = function () { frame.style.height = Math.max(body.offsetHeight, 300) + 'px'; };
+                        fit();
+                        if (window.ResizeObserver) { new ResizeObserver(fit).observe(body); }
+                    };
+                    frame.src = ApiClient.getUrl('plugins/jellyfork') + '?embedded=1';
+                });
+            </script>
+        </div>
+    </body>
+</html>

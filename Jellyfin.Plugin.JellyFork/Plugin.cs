@@ -38,6 +38,15 @@ public class JellyForkPlugin : BasePlugin<PluginConfiguration>, IHasWebPages
             {
                 Name = Name,
                 EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.configPage.html", GetType().Namespace),
+            },
+            // The tool itself, as an entry "JellyFork" in the Dashboard's menu.
+            new PluginPageInfo
+            {
+                Name = "JellyForkTool",
+                DisplayName = "JellyFork",
+                EnableInMainMenu = true,
+                MenuIcon = "drive_file_move",
+                EmbeddedResourcePath = string.Format(CultureInfo.InvariantCulture, "{0}.Configuration.toolPage.html", GetType().Namespace),
             }
         ];
     }

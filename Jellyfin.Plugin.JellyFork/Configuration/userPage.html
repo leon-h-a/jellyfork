@@ -32,10 +32,15 @@
         #message.ok { color: #06fb06; }
         #message.bad { color: #ff5c5c; }
         a { color: #00a4dc; }
+        #back { display: inline-block; padding: 8px 0; text-decoration: none; font-size: 1.05em; }
+        /* shown inside Jellyfin's Dashboard (in a frame): Jellyfin's own header and back arrow are around it */
+        body.embedded { background: transparent; padding: 0; }
+        body.embedded #back, body.embedded h1 { display: none; }
     </style>
 </head>
 <body>
 <main>
+    <a id="back" href="#">&larr; Back to Jellyfin</a>
     <h1>JellyFork</h1>
 
     <!-- shown instead of the tool when there is no sign-in or no permission -->
@@ -83,7 +88,18 @@
     // it uses the token the Jellyfin web client keeps in this browser for this server.
     var prefix = location.pathname.replace(/\/plugins\/jellyfork\/?$/i, '');
 
+    // Inside Jellyfin's Dashboard the page sits in a frame; on its own it gets a link back to Jellyfin.
+    var embedded = window.self !== window.top;
+    if (embedded) { document.body.className = 'embedded'; }
+    document.getElementById('back').href = prefix + '/web/';
+
     function token() {
+        if (embedded) {
+            try {
+                var fromClient = window.parent.ApiClient.accessToken();
+                if (fromClient) { return fromClient; }
+            } catch (e) { /* fall through to the saved sign-in */ }
+        }
         try {
             var saved = JSON.parse(localStorage.getItem('jellyfin_credentials'));
             var server = (saved.Servers || []).find(function (s) { return s.AccessToken; });
@@ -183,8 +199,17 @@
             var del = document.createElement('button');
             del.className = 'danger';
             del.textContent = 'Delete';
+            // Two taps instead of a browser dialog (apps that show Jellyfin in a web view may not show dialogs).
+            var armed = null;
             del.onclick = function () {
-                if (!confirm('Delete the folder "' + folder.Name + '" and everything in it?')) { return; }
+                if (!armed) {
+                    del.textContent = 'Tap again to delete';
+                    armed = setTimeout(function () { armed = null; del.textContent = 'Delete'; }, 4000);
+                    return;
+                }
+                clearTimeout(armed);
+                armed = null;
+                del.disabled = true;
                 api('POST', 'deleteDirectory', { path: folder.FullPath })
                     .then(function () { say('Folder deleted', true); scan(); })
                     .catch(function (error) { say(error.message, false); });

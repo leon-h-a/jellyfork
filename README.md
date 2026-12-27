@@ -46,18 +46,27 @@ https://raw.githubusercontent.com/leon-h-a/jellyfork/main/manifest.json
 
 Settings and the tool are two pages.
 
-**Settings** (administrators): Dashboard > Plugins > JellyFork.
+**Settings** (administrators): the "JellyFork settings" link below the tool in the Dashboard.
 
 1. Enter your (input) downloads directory and your (output) media directory, as Jellyfin sees them
    (in Docker: the paths inside the container).
 2. Click "Update configuration".
 
-**The tool**: `https://<your server>/plugins/jellyfork`, or the "Open JellyFork" button on the settings page.
+**The tool**
+
+- Administrators: Dashboard > JellyFork (in the Dashboard's menu, under Plugins; on a phone open the menu first).
+  Dashboard > Plugins > JellyFork opens the same page.
+- Everyone, and the only way for users who are not administrators: `https://<your server>/plugins/jellyfork`.
+  That page has a link back to Jellyfin.
+
+Both need Jellyfin's web client: a browser, or an app that shows the web client (the official Android app).
+Apps with their own screens do not show plugin pages; on a phone with such an app, open the address above in the
+browser and add it to the home screen.
 
 1. The page lists what is in the downloads directory ("Scan for new media" reads it again).
 2. Open the folders and tick the files you want to rename and move.
 3. Enter the new name and click "Move files" or "Copy files".
-4. (optionally) Delete the folder you moved the files from.
+4. (optionally) Delete the folder you moved the files from (tap "Delete" twice).
 
 The video below shows the same steps on the page of version 2, where the tool was part of the settings page.
 
@@ -78,9 +87,10 @@ The page uses the sign-in of the Jellyfin web client, so it does not work from t
 
 ### A link in Jellyfin's menu (optional)
 
-Nothing has to be set up for the page above to work; a bookmark is enough. If you want a "JellyFork"
-link in the web client's menu for every user, add it to the web client's `config.json`
-(Jellyfin's own feature for custom links):
+Nothing has to be set up for the pages above to work. Users who are not administrators do not see the Dashboard,
+so they need the address (a bookmark is enough). If you want a "JellyFork" link for every user (in the top bar
+on a wide screen, in the side menu on a phone), add it to the web client's `config.json`
+(Jellyfin's own feature for custom links; the link opens in a new tab):
 
 ````
 "menuLinks": [
