@@ -182,6 +182,12 @@
                     let respBox = document.querySelector('#directory-response')
                     fadeReset(respBox);
 
+                    // spaces before and after a path are dropped (and shown dropped in the fields)
+                    ['#inputDirectory', '#outputDirectory'].forEach(function (id) {
+                        let field = document.querySelector(id);
+                        field.value = field.value.trim();
+                    });
+
                     jellyforkPost({
                         action: 'setdirectories',
                         data: {

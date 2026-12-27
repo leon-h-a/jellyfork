@@ -10,6 +10,6 @@ overview: "Manage your media files from Jellyfin"
 description: "Move and rename files from your downloads directory to your media directories directly from Jellyfin application."
 category: "General"
 owner: "leon-h-a"
-changelog: "Built for Jellyfin 12. Every call needs a sign-in and stays inside the two configured folders. New page for ordinary users at /plugins/jellyfork, switched off until an administrator allows it."
+changelog: "Built for Jellyfin 12. Every call needs a sign-in and stays inside the two configured folders (earlier versions answered without a sign-in: update). The tool has its own page: Dashboard > JellyFork for administrators, /plugins/jellyfork for other users once an administrator allows it; made for phones too. Installable from a plugin repository, with a picture (#11, #14, #16). A folder that cannot be deleted says why (#15). Spaces around the two paths are dropped (#9)."
 artifacts:
 - "JellyFork.dll"

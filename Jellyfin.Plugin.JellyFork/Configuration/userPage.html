@@ -217,7 +217,8 @@
                 del.disabled = true;
                 api('POST', 'deleteDirectory', { path: folder.FullPath })
                     .then(function () { say('Folder deleted', true); scan(); })
-                    .catch(function (error) { say(error.message, false); });
+                    // read the folder again also after a failure: part of it may be gone, and the button comes back
+                    .catch(function (error) { say(error.message, false); scan(); });
             };
             row.appendChild(del);
         }

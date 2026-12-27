@@ -12,8 +12,22 @@ public class PluginConfiguration : BasePluginConfiguration
         ToolOnSettingsPage = false;
     }
 
-    public string InputDir { get; set; }
-    public string OutputDir { get; set; }
+    // Spaces before and after a path are dropped wherever the value comes from (settings page,
+    // API, the saved file); spaces inside a path are part of the name and stay.
+    private string _inputDir = string.Empty;
+    private string _outputDir = string.Empty;
+
+    public string InputDir
+    {
+        get => _inputDir;
+        set => _inputDir = (value ?? string.Empty).Trim();
+    }
+
+    public string OutputDir
+    {
+        get => _outputDir;
+        set => _outputDir = (value ?? string.Empty).Trim();
+    }
 
     // false: only administrators may use the plugin. true: every signed-in user may,
     // through the page at <server>/plugins/jellyfork, inside the two folders above.

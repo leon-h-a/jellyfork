@@ -109,6 +109,8 @@ namespace Jellyfin.JellyForkPlugin.JellyFork
                 [FromForm] string outputDirectory
             )
         {
+            inputDirectory = (inputDirectory ?? string.Empty).Trim();
+            outputDirectory = (outputDirectory ?? string.Empty).Trim();
             if (!Directory.Exists(inputDirectory))
             {
                 return BadRequest("Downloads directory does not exist");
@@ -293,7 +295,16 @@ namespace Jellyfin.JellyForkPlugin.JellyFork
             if (Directory.Exists(path))
             {
                 _logger.LogInformation("delete {Path}", path);
-                System.IO.Directory.Delete(path, true);
+                try
+                {
+                    System.IO.Directory.Delete(path, true);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    // for example a file in use by another program, or no permission
+                    _logger.LogWarning(ex, "delete failed {Path}", path);
+                    return BadRequest("Unable to delete the folder: " + ex.Message);
+                }
                 return Ok(new {
                         msg = "Directory successfully deleted",
                         data = path 
